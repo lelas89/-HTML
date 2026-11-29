@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101225">
+  <title>وسم — تعلّم HTML خطوة بخطوة</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --bg: #101225;
+      --panel: #171a30;
+      --panel-soft: #1c2039;
+      --border: rgba(255,255,255,.075);
+      --text: #f4f3fb;
+      --muted: #9a9bb5;
+      --purple: #a78bfa;
+      --purple-strong: #8b5cf6;
+      --cyan: #67e8f9;
+      --green: #6ee7b7;
+      --rose: #fb7185;
+      --shadow: 0 24px 70px rgba(0,0,0,.24);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif;
+      min-height: 100vh;
+    }
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      position: fixed;
+      inset: 0 0 0 auto;
+      width: 252px;
+      padding: 27px 19px;
+      background: #13152a;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 34px; }
+    .brand-mark {
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border-radius: 14px; color: #fff; font: 700 20px "Space Grotesk", sans-serif;
+      background: linear-gradient(140deg, #a78bfa, #6d4bdf);
+      box-shadow: 0 7px 24px rgba(139,92,246,.3);
+    }
+    .brand-name { font: 700 22px "Space Grotesk", sans-serif; letter-spacing: -.5px; }
+    .brand-name small { display: block; color: var(--muted); font: 400 11px "IBM Plex Sans Arabic", sans-serif; letter-spacing: 0; margin-top: 1px; }
+    .nav-label { color: #737590; font-size: 11px; font-weight: 600; padding: 0 12px; margin: 4px 0 10px; }
+    .nav { display: grid; gap: 6px; }
+    .nav button {
+      width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+      border: 0; border-radius: 11px; background: transparent; color: var(--muted);
+      text-align: right; cursor: pointer; transition: .2s ease;
+    }
+    .nav button:hover, .nav button.active { background: rgba(167,139,250,.12); color: #d3c4ff; }
+    .nav .nav-icon { width: 21px; text-align: center; font-size: 17px; }
+    .sidebar-bottom { margin-top: auto; }
+    .sidebar-tip { padding: 15px; border: 1px solid var(--border); background: rgba(255,255,255,.025); border-radius: 14px; }
+    .sidebar-tip strong { font-size: 13px; display: block; margin-bottom: 5px; }
+    .sidebar-tip p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.8; }
+    .main { width: calc(100% - 252px); margin-right: 252px; min-height: 100vh; }
+    .topbar {
+      height: 78px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px; border-bottom: 1px solid var(--border);
+      background: rgba(16,18,37,.82); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px);
+    }
+    .breadcrumb { color: var(--muted); font-size: 13px; }
+    .breadcrumb strong { color: var(--text); font-weight: 500; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .icon-button, .menu-button {
+      display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--border);
+      background: var(--panel); border-radius: 11px; cursor: pointer; color: var(--muted); transition: .2s;
+    }
+    .icon-button:hover, .menu-button:hover { color: var(--text); border-color: rgba(167,139,250,.5); }
+    .avatar { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #343253; color: #d7ceff; font-size: 13px; }
+    .menu-button { display: none; }
+    .content { width: min(1120px, 100%); margin: 0 auto; padding: 38px 48px 64px; }
+    .page { display: none; animation: appear .28s ease both; }
+    .page.active { display: block; }
+    @keyframes appear { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .eyebrow { color: var(--purple); font-size: 12px; font-weight: 600; margin-bottom: 9px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(27px, 3vw, 37px); line-height: 1.4; margin-bottom: 10px; letter-spacing: -.6px; }
+    h2 { font-size: 21px; margin-bottom: 8px; }
+    h3 { font-size: 16px; }
+    .muted { color: var(--muted); }
+    .hero {
+      position: relative; overflow: hidden; min-height: 282px; display: flex; align-items: center;
+      padding: 39px 43px; border-radius: 22px; border: 1px solid rgba(167,139,250,.17);
+      background: radial-gradient(ellipse at 86% 20%, rgba(128,91,224,.22), transparent 38%),
+        linear-gradient(120deg, #1a1b36, #20203e 65%, #252044);
+      box-shadow: var(--shadow);
+    }
+    .hero::after { content: "</>"; position: absolute; left: 5%; top: -34px; color: rgba(167,139,250,.075); font: 700 178px "Space Grotesk", sans-serif; transform: rotate(-8deg); pointer-events: none; }
+    .hero-copy { max-width: 610px; position: relative; z-index: 1; }
+    .hero h1 { font-size: clamp(29px, 3vw, 39px); }
+    .hero p { color: #b6b5cd; max-width: 530px; line-height: 1.9; margin-bottom: 23px; font-size: 14px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 17px; border: 1px solid transparent; border-radius: 10px;
+      background: var(--purple-strong); color: white; text-decoration: none; font-weight: 600;
+      font-size: 13px; cursor: pointer; transition: .2s;
+    }
+    .button:hover { background: #9b75fa; transform: translateY(-1px); }
+    .button.secondary { background: var(--panel-soft); border-color: var(--border); color: #dedcf0; }
+    .button.secondary:hover { border-color: rgba(167,139,250,.45); background: #242744; }
+    .button.small { padding: 7px 12px; font-size: 12px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 33px 0 17px; }
+    .section-heading h2 { margin: 0; }
+    .text-button { border: 0; background: none; color: var(--purple); cursor: pointer; font-size: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 19px; }
+    .stat-card, .card, .lesson-body, .quiz-card, .editor-panel, .preview-panel, .glossary-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 15px;
+    }
+    .stat-card { display: flex; align-items: center; gap: 13px; padding: 17px; }
+    .stat-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: rgba(167,139,250,.12); color: var(--purple); font-size: 17px; }
+    .stat-card:nth-child(2) .stat-icon { background: rgba(103,232,249,.1); color: var(--cyan); }
+    .stat-card:nth-child(3) .stat-icon { background: rgba(110,231,183,.1); color: var(--green); }
+    .stat-card strong { display: block; font-size: 19px; }
+    .stat-card span { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .lesson-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .card { padding: 19px; transition: transform .2s, border-color .2s; }
+    .card:hover { transform: translateY(-3px); border-color: rgba(167,139,250,.34); }
+    .lesson-card { cursor: pointer; }
+    .lesson-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .lesson-number { color: var(--purple); font: 600 12px "Space Grotesk", sans-serif; }
+    .lesson-tag { padding: 4px 9px; background: rgba(167,139,250,.1); color: #c6b5ff; border-radius: 20px; font-size: 10px; }
+    .card h3 { margin-bottom: 7px; }
+    .card p { font-size: 12px; color: var(--muted); line-height: 1.8; margin-bottom: 17px; }
+    .card-footer { display: flex; justify-content: space-between; color: #85869f; font-size: 11px; }
+    .progress-card { padding: 19px 21px; margin-top: 17px; }
+    .progress-head { display: flex; justify-content: space-between; margin-bottom: 13px; font-size: 13px; }
+    .progress-head span { color: var(--muted); font-size: 12px; }
+    .progress-track { height: 7px; border-radius: 9px; background: #292b44; overflow: hidden; }
+    .progress-fill { width: 0; height: 100%; background: linear-gradient(90deg, #8b5cf6, #c4b5fd); border-radius: inherit; transition: width .4s ease; }
+    .page-intro { margin-bottom: 23px; }
+    .page-intro p { color: var(--muted); line-height: 1.8; margin-bottom: 0; font-size: 13px; }
+    .lesson-layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 18px; align-items: start; }
+    .lesson-list { display: grid; gap: 7px; padding: 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 15px; }
+    .lesson-list button { background: transparent; border: 0; padding: 10px; color: var(--muted); text-align: right; border-radius: 9px; cursor: pointer; font-size: 12px; }
+    .lesson-list button.active, .lesson-list button:hover { color: #e4ddff; background: rgba(167,139,250,.12); }
+    .lesson-body { padding: 27px; min-height: 400px; }
+    .lesson-body p, .lesson-body li { color: #b8b8cb; line-height: 1.9; font-size: 13px; }
+    .lesson-body h2 { margin-bottom: 8px; }
+    .lesson-body h3 { margin: 22px 0 8px; }
+    .lesson-body ul { padding-right: 21px; }
+    .code-block { position: relative; direction: ltr; text-align: left; background: #101321; border: 1px solid var(--border); border-radius: 11px; margin: 15px 0; overflow: hidden; }
+    .code-label { display: flex; justify-content: space-between; padding: 9px 13px; border-bottom: 1px solid var(--border); color: #898ba5; font: 11px "Space Grotesk", sans-serif; }
+    pre { margin: 0; padding: 16px; overflow-x: auto; color: #c4b5fd; font: 12px/1.8 Consolas, monospace; }
+    .lesson-navigation { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .search-input { width: 100%; padding: 11px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; color: var(--text); outline: none; font-size: 13px; margin-bottom: 17px; }
+    .search-input:focus, textarea:focus { border-color: rgba(167,139,250,.55); }
+    .playground { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .editor-panel, .preview-panel { overflow: hidden; }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; padding: 13px 15px; border-bottom: 1px solid var(--border); }
+    .panel-heading strong { font-size: 12px; }
+    .editor-panel textarea { width: 100%; height: 360px; resize: vertical; padding: 18px; border: 0; outline: 0; background: #101321; color: #c4b5fd; direction: ltr; text-align: left; font: 13px/1.8 Consolas, monospace; }
+    .preview-frame { display: block; width: 100%; height: 360px; border: 0; background: white; }
+    .playground-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 13px; }
+    .quiz-card { padding: 23px; margin-bottom: 14px; }
+    .quiz-progress { color: var(--muted); font-size: 12px; margin-bottom: 20px; }
+    .quiz-question { font-size: 17px; margin-bottom: 17px; }
+    .quiz-options { display: grid; gap: 9px; }
+    .quiz-option { text-align: right; padding: 11px 14px; background: #1d2039; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; color: #d4d3e2; font-size: 13px; transition: .2s; }
+    .quiz-option:hover:not(:disabled) { border-color: rgba(167,139,250,.55); }
+    .quiz-option.correct { border-color: #34d399; background: rgba(16,185,129,.1); color: #a7f3d0; }
+    .quiz-option.wrong { border-color: #fb7185; background: rgba(244,63,94,.1); color: #fecdd3; }
+    .quiz-feedback { min-height: 25px; margin-top: 13px; font-size: 12px; }
+    .quiz-result { display: none; text-align: center; padding: 30px 15px; }
+    .quiz-result strong { display: block; font-size: 31px; color: var(--purple); margin: 10px 0; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .glossary-card { padding: 16px; }
+    .glossary-card code { color: var(--cyan); font: 600 14px Consolas, monospace; direction: ltr; display: inline-block; }
+    .glossary-card p { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+    .toast { position: fixed; bottom: 23px; left: 23px; z-index: 40; padding: 11px 17px; border-radius: 10px; background: #252744; border: 1px solid rgba(167,139,250,.3); box-shadow: var(--shadow); font-size: 12px; opacity: 0; transform: translateY(10px); pointer-events: none; transition: .25s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .overlay { display: none; }
+    body, .sidebar, .topbar, .card, .stat-card, .progress-card, .lesson-body, .lesson-list, .quiz-card, .editor-panel, .preview-panel, .glossary-card {
+      transition: background-color .2s, color .2s, border-color .2s;
+    }
+    body.light {
+      color-scheme: light;
+      --bg: #f3f4fa;
+      --panel: #ffffff;
+      --panel-soft: #f0eff8;
+      --border: rgba(31,32,58,.1);
+      --text: #22233b;
+      --muted: #696b83;
+      --shadow: 0 20px 55px rgba(45,42,80,.11);
+    }
+    body.light .sidebar { background: #fff; }
+    body.light .topbar { background: rgba(243,244,250,.88); }
+    body.light .nav button:hover, body.light .nav button.active { background: rgba(139,92,246,.1); color: #6944bd; }
+    body.light .sidebar-tip { background: #f8f7fc; }
+    body.light .button.secondary { color: #393750; }
+    body.light .quiz-option { background: #f7f6fb; color: #393750; }
+
+    @media (max-width: 1050px) {
+      .sidebar { width: 220px; }
+      .main { width: calc(100% - 220px); margin-right: 220px; }
+      .content { padding-right: 30px; padding-left: 30px; }
+      .topbar { padding: 0 30px; }
+      .lesson-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .sidebar { width: 260px; transform: translateX(100%); transition: transform .25s; box-shadow: var(--shadow); }
+      .sidebar.open { transform: translateX(0); }
+      .main { width: 100%; margin-right: 0; }
+      .menu-button { display: grid; }
+      .topbar { height: 65px; padding: 0 17px; }
+      .top-actions { gap: 8px; }
+      .content { padding: 25px 17px 45px; }
+      .hero { padding: 28px 23px; min-height: 270px; }
+      .hero::after { font-size: 120px; top: 7px; left: 2%; }
+      .stats { gap: 8px; }
+      .stat-card { padding: 12px 9px; gap: 8px; }
+      .stat-icon { width: 32px; height: 32px; }
+      .stat-card strong { font-size: 16px; }
+      .stat-card span { font-size: 10px; }
+      .lesson-layout { grid-template-columns: 1fr; }
+      .lesson-list { display: flex; overflow-x: auto; }
+      .lesson-list button { white-space: nowrap; }
+      .playground { grid-template-columns: 1fr; }
+      .editor-panel textarea, .preview-frame { height: 280px; }
+      .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 15; }
+      .overlay.show { display: block; }
+    }
+    @media (max-width: 520px) {
+      .lesson-grid { grid-template-columns: 1fr; }
+      .glossary-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr; }
+      .stat-card { padding: 11px 14px; }
+      .section-heading { margin-top: 26px; }
+      .avatar { display: none; }
+      .hero p { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">&lt;/&gt;</div>
+        <div class="brand-name">وسم<small>رحلتك إلى عالم الويب</small></div>
+      </div>
+      <div class="nav-label">القائمة الرئيسية</div>
+      <nav class="nav" aria-label="القائمة الرئيسية">
+        <button class="active" data-page="home"><span class="nav-icon">⌂</span>الرئيسية</button>
+        <button data-page="lessons"><span class="nav-icon">▤</span>الدروس</button>
+        <button data-page="playground"><span class="nav-icon">⌘</span>محرر الأكواد</button>
+        <button data-page="quiz"><span class="nav-icon">✳</span>اختبر نفسك</button>
+        <button data-page="glossary"><span class="nav-icon">▦</span>قاموس الوسوم</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip">
+          <strong>💡 تلميحة اليوم</strong>
+          <p>وسم HTML يصف محتوى الصفحة، أما CSS فيتحكم بمظهرها.</p>
+        </div>
+      </div>
+    </aside>
+    <div class="overlay" id="overlay"></div>
+    <main class="main">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="menu-button" id="menuButton" aria-label="فتح القائمة">☰</button>
+          <div class="breadcrumb">مساحة التعلّم <span style="padding:0 6px;color:#686a85">/</span> <strong id="breadcrumbTitle">الرئيسية</strong></div>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" id="themeButton" aria-label="تبديل المظهر" title="تبديل المظهر">☼</button>
+          <div class="avatar" aria-label="المتعلم">م</div>
+        </div>
+      </header>
+      <div class="content">
+        <section class="page active" id="page-home">
+          <div class="hero">
+            <div class="hero-copy">
+              <div class="eyebrow">خطوتك الأولى نحو تطوير الويب ✦</div>
+              <h1>أهلًا بك في عالم <span style="color:#b9a2ff">HTML</span></h1>
+              <p>تعلّم كيف تبني صفحات الويب من الصفر، بأسلوب بسيط ودروس قصيرة وتطبيق عملي تراه أمامك مباشرة.</p>
+              <button class="button" data-go="lessons">ابدأ التعلّم <span aria-hidden="true">←</span></button>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat-card"><div class="stat-icon">▤</div><div><strong>٦ دروس</strong><span>من الأساسيات إلى النماذج</span></div></div>
+            <div class="stat-card"><div class="stat-icon">⌘</div><div><strong>تطبيق مباشر</strong><span>اكتب وشاهد النتيجة</span></div></div>
+            <div class="stat-card"><div class="stat-icon">✳</div><div><strong id="homeCompleted">٠ / ٦</strong><span>دروس أتممتها</span></div></div>
+          </div>
+          <div class="progress-card">
+            <div class="progress-head"><strong>تقدّمك في المسار</strong><span id="progressLabel">٠٪ مكتمل</span></div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+          <div class="section-heading"><h2>ابدأ من هنا</h2><button class="text-button" data-go="lessons">عرض كل الدروس ←</button></div>
+          <div class="lesson-grid" id="homeLessons"></div>
+        </section>
+
+        <section class="page" id="page-lessons">
+          <div class="page-intro"><div class="eyebrow">المسار التعليمي</div><h1>دروس HTML</h1><p>ستة دروس قصيرة تساعدك على بناء أساس متين. اختر درسًا وابدأ التطبيق.</p></div>
+          <input class="search-input" id="lessonSearch" type="search" placeholder="ابحث عن درس..." aria-label="ابحث عن درس">
+          <div class="lesson-layout">
+            <div class="lesson-list" id="lessonList" aria-label="قائمة الدروس"></div>
+            <article class="lesson-body" id="lessonBody"></article>
+          </div>
+        </section>
+
+        <section class="page" id="page-playground">
+          <div class="page-intro"><div class="eyebrow">تعلّم بالتجربة</div><h1>محرر الأكواد</h1><p>اكتب HTML في المحرر، ثم اضغط «شغّل الكود» لترى النتيجة مباشرة.</p></div>
+          <div class="playground">
+            <div class="editor-panel">
+              <div class="panel-heading"><strong>✦ محرر HTML</strong><span style="color:var(--muted);font-size:11px">index.html</span></div>
+              <textarea id="codeEditor" spellcheck="false" aria-label="محرر HTML"></textarea>
+            </div>
+            <div class="preview-panel">
+              <div class="panel-heading"><strong>المعاينة الحية</strong><span style="color:var(--green);font-size:11px">● جاهز</span></div>
+              <iframe class="preview-frame" id="previewFrame" title="معاينة صفحة HTML" sandbox=""></iframe>
+            </div>
+          </div>
+          <div class="playground-actions">
+            <button class="button secondary" id="resetCode">استعادة المثال</button>
+            <button class="button" id="runCode">▶ شغّل الكود</button>
+          </div>
+        </section>
+
+        <section class="page" id="page-quiz">
+          <div class="page-intro"><div class="eyebrow">مراجعة سريعة</div><h1>اختبر معلوماتك</h1><p>أجب عن الأسئلة لتتأكد من فهمك لأساسيات HTML.</p></div>
+          <div class="quiz-card" id="quizCard">
+            <div class="quiz-progress" id="quizProgress"></div>
+            <h2 class="quiz-question" id="quizQuestion"></h2>
+            <div class="quiz-options" id="quizOptions"></div>
+            <div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div>
+            <button class="button" id="nextQuestion" style="display:none">السؤال التالي ←</button>
+          </div>
+          <div class="quiz-result" id="quizResult"></div>
+        </section>
+
+        <section class="page" id="page-glossary">
+          <div class="page-intro"><div class="eyebrow">مرجعك السريع</div><h1>قاموس الوسوم</h1><p>أهم وسوم HTML التي ستستخدمها لبناء صفحات الويب.</p></div>
+          <input class="search-input" id="glossarySearch" type="search" placeholder="ابحث عن وسم أو وصف..." aria-label="ابحث في قاموس الوسوم">
+          <div class="glossary-grid" id="glossaryGrid"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const lessons = [
+      { title: "ما هي HTML؟", level: "مبتدئ", time: "٥ دقائق", description: "تعرّف على لغة بناء صفحات الويب وكيف تعمل.", body: `<p>HTML هي اختصار لـ <b>HyperText Markup Language</b>، أي لغة ترميز النص التشعبي. نستخدمها لوصف محتوى صفحة الويب: العناوين، الفقرات، الصور والروابط.</p><h3>كيف تعمل الوسوم؟</h3><p>نكتب معظم العناصر بوسم افتتاحي ووسم إغلاق، ويكون المحتوى بينهما:</p><div class="code-block"><div class="code-label"><span>HTML</span><span>مثال</span></div><pre>&lt;p&gt;مرحبًا بك في صفحتي!&lt;/p&gt;</pre></div><p>المتصفح يقرأ هذه الوسوم ويعرض المحتوى بطريقة مناسبة. جرّب كتابة المثال في محرر الأكواد.</p>` },
+      { title: "هيكل صفحة HTML", level: "مبتدئ", time: "٧ دقائق", description: "أنشئ الهيكل الأساسي لأي صفحة ويب.", body: `<p>كل صفحة HTML تبدأ بهيكل أساسي يخبر المتصفح بنوع المستند ويحدد مكان معلومات الصفحة ومحتواها.</p><div class="code-block"><div class="code-label"><span>HTML</span><span>الهيكل الأساسي</span></div><pre>&lt;!DOCTYPE html&gt;\n&lt;html lang="ar" dir="rtl"&gt;\n  &lt;head&gt;\n    &lt;meta charset="UTF-8"&gt;\n    &lt;title&gt;صفحتي الأولى&lt;/title&gt;\n  &lt;/head&gt;\n  &lt;body&gt;\n    &lt;h1&gt;مرحبًا بالعالم&lt;/h1&gt;\n  &lt;/body&gt;\n&lt;/html&gt;</pre></div><h3>تذكّر</h3><ul><li><code>&lt;head&gt;</code> للمعلومات التي لا تظهر داخل الصفحة.</li><li><code>&lt;body&gt;</code> لكل المحتوى الذي يراه الزائر.</li><li>خاصية <code>lang</code> توضّح لغة المحتوى.</li></ul>` },
+      { title: "العناوين والفقرات", level: "مبتدئ", time: "٦ دقائق", description: "نظّم النصوص باستخدام العناوين والفقرات.", body: `<p>توفّر HTML ستة مستويات للعناوين، من <code>&lt;h1&gt;</code> الأهم إلى <code>&lt;h6&gt;</code> الأقل أهمية. استخدمها بترتيب منطقي لتنظيم محتواك.</p><div class="code-block"><div class="code-label"><span>HTML</span><span>نص منسّق</span></div><pre>&lt;h1&gt;عنوان الصفحة&lt;/h1&gt;\n&lt;h2&gt;قسم رئيسي&lt;/h2&gt;\n&lt;p&gt;هذه فقرة تشرح فكرة القسم.&lt;/p&gt;\n&lt;p&gt;وهذه فقرة أخرى.&lt;/p&gt;</pre></div><p>استخدم <code>&lt;p&gt;</code> لإنشاء فقرة. العنوان الرئيسي <code>&lt;h1&gt;</code> يكون عادةً مرة واحدة لكل صفحة.</p>` },
+      { title: "الروابط والصور", level: "مبتدئ", time: "٨ دقائق", description: "أضف روابط وصورًا إلى صفحاتك بسهولة.", body: `<p>الروابط تجعل الصفحة تفاعلية، والصور تضيف محتوى بصريًا. نستخدم خاصية <code>href</code> للروابط و<code>src</code> للصور.</p><div class="code-block"><div class="code-label"><span>HTML</span><span>رابط وصورة</span></div><pre>&lt;a href="https://example.com"&gt;\n  زر موقعنا\n&lt;/a&gt;\n\n&lt;img src="flower.jpg"\n     alt="زهرة بنفسجية جميلة"&gt;</pre></div><p>أضف دائمًا وصفًا مناسبًا في خاصية <code>alt</code> لتسهيل الوصول ومساعدة من لا يستطيع مشاهدة الصورة.</p>` },
+      { title: "القوائم", level: "مبتدئ", time: "٥ دقائق", description: "أنشئ قوائم مرتّبة وغير مرتّبة.", body: `<p>اختر القائمة غير المرتبة عندما لا يهم ترتيب العناصر، والمرتبة عندما يكون التسلسل مهمًا.</p><div class="code-block"><div class="code-label"><span>HTML</span><span>أنواع القوائم</span></div><pre>&lt;ul&gt;\n  &lt;li&gt;تفاح&lt;/li&gt;\n  &lt;li&gt;برتقال&lt;/li&gt;\n&lt;/ul&gt;\n\n&lt;ol&gt;\n  &lt;li&gt;افتح المحرر&lt;/li&gt;\n  &lt;li&gt;اكتب الكود&lt;/li&gt;\n&lt;/ol&gt;</pre></div><p>كل عنصر في القائمة يوضع داخل وسم <code>&lt;li&gt;</code>.</p>` },
+      { title: "النماذج والمدخلات", level: "متوسط", time: "٩ دقائق", description: "اجمع المعلومات من المستخدم باستخدام النماذج.", body: `<p>تسمح النماذج للزوار بإدخال بيانات مثل الاسم والبريد الإلكتروني. يرتبط كل حقل بوصف واضح باستخدام <code>&lt;label&gt;</code>.</p><div class="code-block"><div class="code-label"><span>HTML</span><span>نموذج بسيط</span></div><pre>&lt;form&gt;\n  &lt;label for="name"&gt;اسمك&lt;/label&gt;\n  &lt;input id="name" type="text"\n         placeholder="اكتب اسمك"&gt;\n  &lt;button type="submit"&gt;إرسال&lt;/button&gt;\n&lt;/form&gt;</pre></div><p>توجد أنواع عديدة للمدخلات، مثل <code>email</code> للبريد و<code>password</code> لكلمات المرور.</p>` }
+    ];
+
+    const glossary = [
+      ["&lt;!DOCTYPE html&gt;", "يعرّف المستند بأنه يستخدم إصدار HTML الحديث."],
+      ["&lt;html&gt;", "العنصر الجذر الذي يحتوي جميع عناصر الصفحة."],
+      ["&lt;head&gt;", "يحتوي بيانات الصفحة الوصفية وعنوانها."],
+      ["&lt;title&gt;", "يحدد عنوان الصفحة الظاهر في تبويب المتصفح."],
+      ["&lt;body&gt;", "يحتوي المحتوى المرئي لزائر الصفحة."],
+      ["&lt;h1&gt; — &lt;h6&gt;", "عناوين مرتبة من الأكثر إلى الأقل أهمية."],
+      ["&lt;p&gt;", "ينشئ فقرة نصية."],
+      ["&lt;a&gt;", "ينشئ رابطًا لصفحة أو موقع آخر."],
+      ["&lt;img&gt;", "يعرض صورة، ويحتاج خاصية src ووصف alt."],
+      ["&lt;ul&gt; / &lt;ol&gt;", "ينشئ قائمة غير مرتبة أو قائمة مرقّمة."],
+      ["&lt;li&gt;", "يمثل عنصرًا داخل قائمة."],
+      ["&lt;form&gt;", "يحتوي حقول إدخال البيانات وإرسالها."]
+    ];
+
+    const questions = [
+      { q: "ما وظيفة HTML الأساسية؟", options: ["تنسيق ألوان الصفحة", "بناء هيكل ومحتوى الصفحة", "إدارة قاعدة البيانات"], answer: 1, explain: "HTML تصف هيكل الصفحة ومحتواها؛ أما CSS فتتحكم بمظهرها." },
+      { q: "أي وسم يُستخدم لإنشاء أكبر عنوان؟", options: ["<h6>", "<head>", "<h1>"], answer: 2, explain: "يبدأ ترتيب العناوين من <h1> للأهم وحتى <h6>." },
+      { q: "ما الخاصية التي تحدد وجهة الرابط؟", options: ["src", "href", "alt"], answer: 1, explain: "تحدد href عنوان الوجهة في عنصر الرابط <a>." },
+      { q: "أين نضع المحتوى المرئي للصفحة؟", options: ["داخل <body>", "داخل <head>", "داخل <title>"], answer: 0, explain: "العنصر <body> يحتوي المحتوى الذي يظهر للزائر." },
+      { q: "لماذا نضيف خاصية alt إلى الصور؟", options: ["لتغيير حجم الصورة", "لوصف الصورة وتحسين إمكانية الوصول", "لجعل الصورة رابطًا"], answer: 1, explain: "يساعد وصف alt قارئات الشاشة ويظهر عند تعذّر تحميل الصورة." }
+    ];
+
+    const defaultCode = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>صفحتي الأولى</title>
+</head>
+<body>
+  <h1>مرحبًا بالعالم! 👋</h1>
+  <p>أنا أتعلم HTML مع وسم.</p>
+  <button>زرّي الأول</button>
+</body>
+</html>`;
+    const names = { home: "الرئيسية", lessons: "الدروس", playground: "محرر الأكواد", quiz: "اختبر نفسك", glossary: "قاموس الوسوم" };
+    let activeLesson = 0;
+    let questionIndex = 0;
+    let score = 0;
+    let answered = false;
+    let toastTimer;
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
+    }
+
+    function showPage(page) {
+      document.querySelectorAll(".page").forEach(section => section.classList.toggle("active", section.id === `page-${page}`));
+      document.querySelectorAll(".nav button").forEach(button => button.classList.toggle("active", button.dataset.page === page));
+      document.getElementById("breadcrumbTitle").textContent = names[page];
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("overlay").classList.remove("show");
+      if (page === "quiz" && questionIndex === 0 && !answered) renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getCompleted() {
+      try {
+        const value = JSON.parse(localStorage.getItem("wasmCompleted") || "[]");
+        return Array.isArray(value) ? value.filter(index => Number.isInteger(index) && index >= 0 && index < lessons.length) : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function updateProgress() {
+      const completed = getCompleted();
+      const percent = Math.round(completed.length / lessons.length * 100);
+      document.getElementById("homeCompleted").textContent = `${completed.length} / ${lessons.length}`;
+      document.getElementById("progressLabel").textContent = `${percent}٪ مكتمل`;
+      document.getElementById("progressFill").style.width = `${percent}%`;
+      renderHomeLessons();
+      renderLessonList(document.getElementById("lessonSearch").value);
+    }
+
+    function renderHomeLessons() {
+      const completed = getCompleted();
+      document.getElementById("homeLessons").innerHTML = lessons.slice(0, 3).map((lesson, index) => `
+        <article class="card lesson-card" data-lesson="${index}" tabindex="0" role="button" aria-label="ابدأ درس ${lesson.title}">
+          <div class="lesson-card-top"><span class="lesson-number">الدرس 0${index + 1}</span><span class="lesson-tag">${completed.includes(index) ? "✓ مكتمل" : lesson.level}</span></div>
+          <h3>${lesson.title}</h3><p>${lesson.description}</p>
+          <div class="card-footer"><span>◷ ${lesson.time}</span><span>ابدأ الدرس ←</span></div>
+        </article>`).join("");
+    }
+
+    function renderLessonList(filter = "") {
+      const completed = getCompleted();
+      const filtered = lessons.map((lesson, index) => ({ lesson, index })).filter(item => item.lesson.title.includes(filter) || item.lesson.description.includes(filter));
+      document.getElementById("lessonList").innerHTML = filtered.length ? filtered.map(({ lesson, index }) => `
+        <button class="${activeLesson === index ? "active" : ""}" data-lesson="${index}">${completed.includes(index) ? "✓ " : ""}0${index + 1} · ${lesson.title}</button>`).join("") : `<span class="muted" style="padding:10px;font-size:12px">لا توجد دروس مطابقة.</span>`;
+    }
+
+    function renderLesson(index) {
+      activeLesson = index;
+      const lesson = lessons[index];
+      const completed = getCompleted().includes(index);
+      document.getElementById("lessonBody").innerHTML = `
+        <div class="eyebrow">الدرس 0${index + 1} من ${lessons.length} · ${lesson.time}</div>
+        <h2>${lesson.title}</h2><p class="muted">${lesson.description}</p>
+        ${lesson.body}
+        <div class="lesson-navigation">
+          <button class="button secondary" data-lesson-step="${Math.max(index - 1, 0)}" ${index === 0 ? "disabled" : ""}>→ الدرس السابق</button>
+          <button class="button" id="completeLesson">${completed ? "✓ تم إكمال الدرس" : "أكملت هذا الدرس ✓"}</button>
+          <button class="button secondary" data-lesson-step="${Math.min(index + 1, lessons.length - 1)}" ${index === lessons.length - 1 ? "disabled" : ""}>الدرس التالي ←</button>
+        </div>`;
+      renderLessonList(document.getElementById("lessonSearch").value);
+    }
+
+    function renderGlossary(filter = "") {
+      const items = glossary.filter(([term, desc]) => (term + desc).toLowerCase().includes(filter.toLowerCase()));
+      document.getElementById("glossaryGrid").innerHTML = items.length ? items.map(([term, desc]) => `<article class="glossary-card"><code>${term}</code><p>${desc}</p></article>`).join("") : `<p class="muted">لم نجد وسومًا مطابقة.</p>`;
+    }
+
+    function renderQuestion() {
+      if (questionIndex >= questions.length) return showResult();
+      const question = questions[questionIndex];
+      answered = false;
+      document.getElementById("quizProgress").textContent = `السؤال ${questionIndex + 1} من ${questions.length}`;
+      document.getElementById("quizQuestion").textContent = question.q;
+      document.getElementById("quizFeedback").textContent = "";
+      document.getElementById("nextQuestion").style.display = "none";
+      document.getElementById("quizOptions").innerHTML = question.options.map((option, index) => `<button class="quiz-option" data-answer="${index}">${option.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</button>`).join("");
+    }
+
+    function showResult() {
+      document.getElementById("quizCard").style.display = "none";
+      const result = document.getElementById("quizResult");
+      result.style.display = "block";
+      result.innerHTML = `<div style="font-size:38px">🎉</div><h2>أحسنت! أنهيت الاختبار</h2><strong>${score} / ${questions.length}</strong><p class="muted">واصل التعلّم والتطبيق، فأنت على الطريق الصحيح.</p><button class="button" id="retryQuiz">أعد الاختبار</button>`;
+    }
+
+    document.addEventListener("click", event => {
+      const pageButton = event.target.closest("[data-page], [data-go]");
+      if (pageButton) { showPage(pageButton.dataset.page || pageButton.dataset.go); return; }
+      const lessonButton = event.target.closest("[data-lesson]");
+      if (lessonButton) { showPage("lessons"); renderLesson(Number(lessonButton.dataset.lesson)); return; }
+      const stepButton = event.target.closest("[data-lesson-step]");
+      if (stepButton) { renderLesson(Number(stepButton.dataset.lessonStep)); return; }
+      const answerButton = event.target.closest("[data-answer]");
+      if (answerButton && !answered) {
+        answered = true;
+        const selected = Number(answerButton.dataset.answer);
+        const question = questions[questionIndex];
+        document.querySelectorAll(".quiz-option").forEach((option, index) => {
+          option.disabled = true;
+          if (index === question.answer) option.classList.add("correct");
+          else if (index === selected) option.classList.add("wrong");
+        });
+        const right = selected === question.answer;
+        if (right) score++;
+        document.getElementById("quizFeedback").innerHTML = `<span style="color:${right ? "var(--green)" : "var(--rose)"}">${right ? "إجابة صحيحة! " : "ليست الإجابة الصحيحة. "}</span><span class="muted">${question.explain}</span>`;
+        document.getElementById("nextQuestion").style.display = "inline-flex";
+        return;
+      }
+      if (event.target.id === "completeLesson") {
+        const completed = getCompleted();
+        if (!completed.includes(activeLesson)) {
+          completed.push(activeLesson);
+          localStorage.setItem("wasmCompleted", JSON.stringify(completed));
+          showToast("أحسنت! تم حفظ تقدمك ✨");
+          updateProgress();
+          renderLesson(activeLesson);
+        }
+        return;
+      }
+      if (event.target.id === "runCode") {
+        document.getElementById("previewFrame").srcdoc = document.getElementById("codeEditor").value;
+        showToast("تم تحديث المعاينة بنجاح");
+        return;
+      }
+      if (event.target.id === "resetCode") {
+        document.getElementById("codeEditor").value = defaultCode;
+        document.getElementById("previewFrame").srcdoc = defaultCode;
+        return;
+      }
+      if (event.target.id === "nextQuestion") {
+        questionIndex++;
+        if (questionIndex >= questions.length) showResult(); else renderQuestion();
+        return;
+      }
+      if (event.target.id === "retryQuiz") {
+        questionIndex = 0; score = 0; answered = false;
+        document.getElementById("quizCard").style.display = "block";
+        document.getElementById("quizResult").style.display = "none";
+        renderQuestion();
+      }
+    });
+    document.addEventListener("keydown", event => {
+      const card = event.target.closest(".lesson-card");
+      if (card && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        renderLesson(Number(card.dataset.lesson));
+        showPage("lessons");
+      }
+    });
+
+    document.getElementById("lessonSearch").addEventListener("input", event => renderLessonList(event.target.value));
+    document.getElementById("glossarySearch").addEventListener("input", event => renderGlossary(event.target.value));
+    document.getElementById("menuButton").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.add("open");
+      document.getElementById("overlay").classList.add("show");
+    });
+    document.getElementById("overlay").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("overlay").classList.remove("show");
+    });
+    document.getElementById("themeButton").addEventListener("click", () => {
+      const light = document.body.classList.toggle("light");
+      document.getElementById("themeButton").textContent = light ? "☾" : "☼";
+      showToast(light ? "تم تفعيل الوضع الفاتح" : "تم تفعيل الوضع الداكن");
+    });
+
+    renderHomeLessons();
+    renderLessonList();
+    renderLesson(0);
+    renderGlossary();
+    updateProgress();
+    document.getElementById("codeEditor").value = defaultCode;
+    document.getElementById("previewFrame").srcdoc = defaultCode;
+    renderQuestion();
+  </script>
+</body>
+</html>
